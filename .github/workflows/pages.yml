@@ -9,6 +9,7 @@ on:
     branches: [master]
     paths:
       - site/**
+      - scripts/analytics.js
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -43,6 +44,13 @@ jobs:
             echo "::error::site/ still contains [PLACEHOLDER] text. Fill them in and commit."
             exit 1
           fi
+
+      # Visitor counter (GoatCounter), only when the repository variable GOATCOUNTER_CODE is set; otherwise the pages are
+      # published unchanged. Added to the built copy, never committed. See docs/SITE_VISITS.md.
+      - name: Add the visitor counter
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+        run: node scripts/analytics.js site
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
