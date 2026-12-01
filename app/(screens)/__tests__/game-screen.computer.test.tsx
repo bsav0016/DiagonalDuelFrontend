@@ -13,6 +13,8 @@ const mockUpdateLocalScore = jest.fn();
 let mockGameParam: object | null = null;
 let mockUser: { username: string; computerPoints: number; with: (changes: object) => object } | null = null;
 
+const mockAskAfterWin = jest.fn();
+jest.mock('@/features/review/reviewPrompt', () => ({ maybeAskAfterWin: (...args: unknown[]) => mockAskAfterWin(...args) }));
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ game: mockGameParam ? encodeURIComponent(JSON.stringify(mockGameParam)) : undefined }),
 }));
@@ -89,6 +91,8 @@ describe('Game screen: a win against the computer', () => {
         expect(mockSetUser).toHaveBeenCalledWith(expect.objectContaining({ computerPoints: 140 }));
         expect(mockAddToast).toHaveBeenCalledWith('Win verified: +40 points');
         expect(mockLegacy).not.toHaveBeenCalled();
+        // The win also counts towards asking for a store rating, exactly once.
+        expect(mockAskAfterWin).toHaveBeenCalledTimes(1);
     });
 
     it('tells the server the human went second when the computer made the first move', async () => {
@@ -104,6 +108,7 @@ describe('Game screen: a win against the computer', () => {
         expect(mockFinish).not.toHaveBeenCalled();
         expect(mockSetUser).not.toHaveBeenCalled();
         expect(mockLegacy).not.toHaveBeenCalled();
+        expect(mockAskAfterWin).not.toHaveBeenCalled();
     });
 
     it('does nothing for a player who is not signed in, and for level 0', async () => {
@@ -112,6 +117,8 @@ describe('Game screen: a win against the computer', () => {
         await render();
         expect(mockStart).not.toHaveBeenCalled();
         expect(mockFinish).not.toHaveBeenCalled();
+        // A signed-out player's win still counts towards the rating prompt.
+        expect(mockAskAfterWin).toHaveBeenCalledTimes(1);
 
         mockUser = { username: 'ann', computerPoints: 0, with: () => ({}) as any };
         mockGameParam = computerGame({ level: 0, humanFirst: true, moves: WIN_MOVES });
