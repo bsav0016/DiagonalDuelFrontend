@@ -11,6 +11,8 @@ const mockSetLoading = jest.fn();
 let mockGameParam: object | null = null;
 let mockUser: { username: string } | null = { username: 'ann' };
 
+const mockAskAfterWin = jest.fn();
+jest.mock('@/features/review/reviewPrompt', () => ({ maybeAskAfterWin: (...args: unknown[]) => mockAskAfterWin(...args) }));
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ game: mockGameParam ? encodeURIComponent(JSON.stringify(mockGameParam)) : undefined }),
 }));

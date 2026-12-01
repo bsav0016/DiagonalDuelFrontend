@@ -7,6 +7,7 @@ import { correctMoves, startSession } from '@/features/puzzles/puzzleSession';
 import { validMoves, winsAt } from '@/features/puzzles/engine/rules';
 
 const mockAddToast = jest.fn();
+const mockAskAfterWin = jest.fn();
 const mockShare = jest.fn();
 let mockStore: Record<string, string> = {};
 let mockBoardProps: any = null;
@@ -15,6 +16,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     getItem: jest.fn(async (k: string) => (k in mockStore ? mockStore[k] : null)),
     setItem: jest.fn(async (k: string, v: string) => { mockStore[k] = v; }),
 }));
+jest.mock('@/features/review/reviewPrompt', () => ({ maybeAskAfterWin: (...args: unknown[]) => mockAskAfterWin(...args) }));
 jest.mock('@/contexts/ToastContext', () => ({ useToast: () => ({ addToast: mockAddToast }) }));
 // A Wednesday in the bank (day 2): a win in two, so the test does not depend on the date it runs.
 jest.mock('@/features/puzzles/puzzleBank', () => ({ ...jest.requireActual('@/features/puzzles/puzzleBank'), dayNumber: () => 2 }));
@@ -104,6 +106,8 @@ describe('Daily puzzle screen', () => {
         expect(text()).toContain('1 day streak');
         expect(JSON.parse(mockStore.dailyPuzzleProgress)).toMatchObject({ streak: 1, lastSolvedDay: today() });
         expect(mockBoardProps.disabled).toBe(true);
+        // The first solve of the day counts towards asking for a store rating, once.
+        expect(mockAskAfterWin).toHaveBeenCalledTimes(1);
 
         await act(async () => { await button('Share')[0].props.onPress(); });
         expect(mockShare).toHaveBeenCalledTimes(1);
@@ -117,6 +121,7 @@ describe('Daily puzzle screen', () => {
         const { text } = await render();
         expect(text()).toContain("You solved today's puzzle in 2 tries");
         expect(text()).toContain('does not change your streak');
+        expect(mockAskAfterWin).not.toHaveBeenCalled();
     });
 });
 

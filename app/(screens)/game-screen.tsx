@@ -1,4 +1,5 @@
 import { report } from '@/lib/errorReporting';
+import { maybeAskAfterWin } from '@/features/review/reviewPrompt';
 import React, { useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { CustomHeaderView } from "@/components/CustomHeaderView";
@@ -161,6 +162,8 @@ function GameScreenContent ({ parsedGame }: { parsedGame: any }) {
                 updateWinner(`${winnerPlayer.username} wins!`);
                 if (gameInstance.gameType === GameType.Computer) {
                     const computerPlayer = gameInstance.computerPlayer();
+                    // A win against the computer counts towards asking for a rating, signed in or not.
+                    if (computerPlayer && computerPlayer !== winnerPlayer) void maybeAskAfterWin();
                     if (computerPlayer && computerPlayer !== winnerPlayer && computerPlayer.computerLevel && userRef.current) {
                         void reportWin(computerPlayer.computerLevel, gameInstance.moves);
                     }

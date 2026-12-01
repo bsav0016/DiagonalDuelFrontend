@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Platform, Share, StyleSheet } from "react-native";
 import { CustomHeaderView } from "@/components/CustomHeaderView";
+import { maybeAskAfterWin } from "@/features/review/reviewPrompt";
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
 import { GeneralButton } from "@/components/GeneralButton";
@@ -70,6 +71,8 @@ export default function DailyPuzzleScreen() {
         } else if (result.outcome === 'solved') {
             setJustSolved(true);
             if (counts) {
+                // The first solve of a day counts towards asking for a rating; a replay does not.
+                void maybeAskAfterWin();
                 const next = recordSolved(progress, today, tries(result.session));
                 setProgress(next);
                 await saveProgress(next);

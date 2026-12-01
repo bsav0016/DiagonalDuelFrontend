@@ -33,6 +33,10 @@ Problems that nobody would otherwise see are reported through one function, `rep
 
 Reports go to Sentry (`lib/sentry.ts`) only in a release build that has `EXPO_PUBLIC_SENTRY_DSN` set; in development, and without the variable, errors print to the console. Each report carries the app version, the over-the-air update it runs (`update_id`) and its channel, so a bad update shows up as its own group. Before anything is sent (`lib/sentryScrub.ts`) the user, request data, headers, cookies and console lines are removed, and invite codes are masked; no screenshots, no tracing. The privacy policy page (`site/privacy.html`) says so. To check a build end to end, press and hold "Thank you for playing Diagonal Duel!" on the Support screen: it sends one test report.
 
+## Asking for a rating
+
+After a win the app can ask the store for its rating dialog (`features/review/reviewPrompt.ts`). A win is a game won against the computer (signed in or not) or the first solve of a daily puzzle; wins in online games are not counted yet. It asks only when the player has won at least 3 times, the first of those was at least 5 days ago, and it has not asked in the last 120 days or three times already; it waits 1.5 seconds after the win so the win is seen first. The state is four numbers on the phone (`reviewPrompt` in AsyncStorage: first win, win count, when it asked); nothing is sent anywhere, and the store decides whether the dialog really appears. Nothing happens in development builds. `expo-store-review` is a native module, so this ships with a store build, not an over-the-air update.
+
 ## How the computer opponent works
 
 `features/game/models/GameAI.tsx` blends three kinds of move, with probabilities that depend on the level:
